@@ -463,7 +463,6 @@
       }
     }
 
-    const phase = animationTime * (running ? 17 : 10);
     const legSwing = airborne ? .55 : stride * (running ? .62 : .42);
     for (let leg = 0; leg < 2; leg++) {
       const direction = leg === 0 ? 1 : -1;
