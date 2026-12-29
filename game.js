@@ -23,7 +23,6 @@
       scene: "CAVERN I — 01",
       objective: "Gather the amber fragments",
       total: 3,
-      puzzle: "The bell is silent",
       exitX: 880,
       start: { x: 54, y: 430 },
       platforms: [
@@ -47,7 +46,6 @@
       scene: "CAVERN II — 02",
       objective: "Gather shards & wake the runes",
       total: 4,
-      puzzle: "Rune sequence: sun → moon",
       exitX: 888,
       start: { x: 50, y: 430 },
       platforms: [
@@ -135,7 +133,7 @@
   }
 
   function startGame() {
-    if (gameState === "title" || gameState === "paused") gameState = "playing";
+    gameState = "playing";
     screen.classList.add("hidden");
     lastTime = performance.now();
     keys.clear();
@@ -160,13 +158,6 @@
     activated = [];
     player = { x: level.start.x, y: level.start.y, w: 25, h: 38, vx: 0, vy: 0, grounded: false, facing: 1 };
     updatePanel();
-  }
-
-  function restartLevel() {
-    beginLevel(levelIndex);
-    gameState = "playing";
-    screen.classList.add("hidden");
-    showToast("THE CAVERN SETTLES AROUND YOU");
   }
 
   function activateNearGlyph() {
