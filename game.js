@@ -288,7 +288,7 @@
       : approach(player.vx, 0, deceleration * dt);
     if (direction !== 0) player.facing = direction;
     if (mouseTargetX !== null && mouseTargetY !== null && player.grounded &&
-      mouseTargetY < player.y - 24 && Math.abs(mouseTargetX - (player.x + player.w / 2)) > 20) {
+      mouseTargetY < player.y + player.h - 24 && Math.abs(mouseTargetX - (player.x + player.w / 2)) > 20) {
       player.jumpBufferTimer = JUMP_BUFFER_DURATION;
     }
     player.x += player.vx * dt;
