@@ -13,10 +13,11 @@ Open `index.html` in a modern browser. No build step or dependencies are require
 ### Controls
 
 - **Move:** A / D or Left / Right arrow keys
+- **Run:** Hold Shift while moving
 - **Jump:** Space, W, or Up arrow
 - **Interact:** E (Enter also works)
 - **Pause / resume:** Escape
-- Touch controls are available on small screens.
+- Touch controls, including a run button, are available on small screens.
 
 ## Chapters
 

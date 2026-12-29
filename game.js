@@ -232,7 +232,8 @@
 
     const left = keys.has("ArrowLeft") || keys.has("KeyA") || keys.has("left");
     const right = keys.has("ArrowRight") || keys.has("KeyD") || keys.has("right");
-    const speed = 220;
+    const running = keys.has("ShiftLeft") || keys.has("ShiftRight") || keys.has("run");
+    const speed = running ? 320 : 220;
     player.vx = (right ? speed : 0) - (left ? speed : 0);
     if (player.vx !== 0) player.facing = Math.sign(player.vx);
     player.x += player.vx * dt;
@@ -440,28 +441,165 @@
   }
 
   function drawPlayer() {
-    const x = player.x;
-    const y = player.y;
-    const walking = Math.abs(player.vx) > 0;
-    const step = walking && player.grounded ? Math.sin(animationTime * 17) * 3 : 0;
+    const moving = Math.abs(player.vx) > 0;
+    const running = moving && (keys.has("ShiftLeft") || keys.has("ShiftRight") || keys.has("run"));
+    const airborne = !player.grounded;
+    const pace = running ? 17 : 10;
+    const stride = moving && !airborne ? Math.sin(animationTime * pace) : 0;
+    const bounce = airborne ? 0 : moving ? Math.abs(Math.sin(animationTime * pace)) * (running ? 2.2 : 1) : Math.sin(animationTime * 2.4) * .8;
+    const tilt = running ? -.07 : airborne ? -.025 : 0;
+
     ctx.save();
-    ctx.translate(x + player.w / 2, y + player.h);
+    ctx.translate(player.x + player.w / 2, player.y + player.h - bounce);
     ctx.scale(player.facing, 1);
-    ellipse(0, 1, 16, 4, "#080d0c", .45);
-    ctx.fillStyle = "#c29a61";
-    ctx.fillRect(-8, -22, 16, 19);
-    ctx.fillStyle = "#d5b77c";
-    ctx.fillRect(-7, -33, 14, 13);
-    ctx.fillStyle = "#30392e";
-    ctx.fillRect(-8, -35, 16, 5);
-    ctx.fillRect(-5, -40, 10, 5);
-    ctx.fillStyle = "#eab357";
-    ctx.fillRect(3, -29, 2, 2);
-    ctx.fillStyle = "#4d4836";
-    ctx.fillRect(-7, -4 + step, 6, 4);
-    ctx.fillRect(2, -4 - step, 6, 4);
-    ctx.fillStyle = "#818466";
-    ctx.fillRect(-10, -20, 4, 10);
+    ctx.rotate(tilt);
+
+    const shadowWidth = airborne ? 9 : running ? 13 : 15;
+    ellipse(0, airborne ? 4 : 2, shadowWidth, 3, "#080d0c", airborne ? .22 : .42);
+
+    if (running && player.grounded) {
+      for (let i = 0; i < 3; i++) {
+        ellipse(-13 - i * 5, -1 + ((animationTime * 18 + i * 3) % 4), 1.5, 1, "#d3b77b", .36 - i * .08);
+      }
+    }
+
+    const phase = animationTime * (running ? 17 : 10);
+    const legSwing = airborne ? .55 : stride * (running ? .62 : .42);
+    for (let leg = 0; leg < 2; leg++) {
+      const direction = leg === 0 ? 1 : -1;
+      ctx.save();
+      ctx.translate(leg === 0 ? -5 : 4, -15);
+      ctx.rotate(legSwing * direction + (airborne ? -.35 : 0));
+      ctx.fillStyle = "#344038";
+      ctx.fillRect(-3, 0, 6, 10);
+      ctx.fillStyle = "#687151";
+      ctx.fillRect(-3, 5, 6, 3);
+      ctx.fillStyle = "#302e27";
+      ctx.fillRect(-4, 8, 9, 5);
+      ctx.fillStyle = "#d5a95e";
+      ctx.fillRect(-3, 11, 7, 1);
+      ctx.restore();
+    }
+
+    const scarfWave = Math.sin(animationTime * (running ? 19 : 3.2)) * (running ? 3 : 1.4);
+    ctx.fillStyle = "#a74f31";
+    ctx.beginPath();
+    ctx.moveTo(-6, -38);
+    ctx.lineTo(-14, -39);
+    ctx.lineTo(-22 - Math.abs(stride) * 3, -36 + scarfWave);
+    ctx.lineTo(-17, -33 + scarfWave);
+    ctx.lineTo(-9, -34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#e49a4d";
+    ctx.beginPath();
+    ctx.moveTo(-8, -37);
+    ctx.lineTo(-16, -37);
+    ctx.lineTo(-20 - Math.abs(stride) * 2, -35 + scarfWave);
+    ctx.lineTo(-10, -35);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#252e29";
+    ctx.fillRect(-13, -32, 9, 15);
+    ctx.fillStyle = "#657052";
+    ctx.fillRect(-12, -30, 7, 10);
+    ctx.fillStyle = "#c09252";
+    ctx.fillRect(-12, -18, 8, 2);
+    ctx.fillStyle = "#897247";
+    ctx.fillRect(-11, -34, 3, 3);
+
+    ctx.fillStyle = "#415044";
+    ctx.beginPath();
+    ctx.moveTo(-9, -34); ctx.lineTo(7, -34); ctx.lineTo(11, -22);
+    ctx.lineTo(8, -12); ctx.lineTo(-8, -12); ctx.lineTo(-12, -22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#58674c";
+    ctx.beginPath();
+    ctx.moveTo(-7, -33); ctx.lineTo(1, -33); ctx.lineTo(4, -16);
+    ctx.lineTo(-7, -16); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#877247";
+    ctx.fillRect(-8, -18, 16, 3);
+    ctx.fillStyle = "#e0b56d";
+    ctx.fillRect(-1, -18, 4, 3);
+
+    ctx.fillStyle = "#c9ab7a";
+    ctx.fillRect(-13, -31, 4, 10);
+    ctx.fillStyle = "#947a56";
+    ctx.fillRect(-13, -25, 4, 2);
+    ctx.fillStyle = "#d6bb87";
+    ctx.fillRect(8, -30, 4, 8);
+
+    const lanternGlow = ctx.createRadialGradient(14, -24, 1, 14, -24, 17);
+    lanternGlow.addColorStop(0, "rgba(255,215,120,.55)");
+    lanternGlow.addColorStop(1, "rgba(255,174,70,0)");
+    ctx.fillStyle = lanternGlow;
+    ctx.fillRect(-3, -41, 36, 34);
+    ctx.fillStyle = "#4a4433";
+    ctx.fillRect(12, -29, 6, 10);
+    ctx.fillStyle = "#d19d50";
+    ctx.fillRect(11, -30, 8, 2);
+    ctx.fillRect(11, -19, 8, 2);
+    ctx.fillStyle = "#f4c968";
+    ctx.fillRect(13, -27, 4, 7);
+    ctx.fillStyle = "rgba(255,244,194,.8)";
+    ctx.fillRect(14, -26, 2, 4);
+
+    const armAngle = airborne ? -.7 : stride * (running ? .5 : .25);
+    ctx.save();
+    ctx.translate(-9, -29);
+    ctx.rotate(-armAngle);
+    ctx.fillStyle = "#415044";
+    ctx.fillRect(-2, 0, 5, 11);
+    ctx.fillStyle = "#d2b37e";
+    ctx.fillRect(-2, 9, 5, 4);
+    ctx.restore();
+    ctx.save();
+    ctx.translate(8, -29);
+    ctx.rotate(airborne ? -.5 : .08);
+    ctx.fillStyle = "#415044";
+    ctx.fillRect(0, 0, 5, 10);
+    ctx.fillStyle = "#d2b37e";
+    ctx.fillRect(0, 8, 5, 4);
+    ctx.restore();
+
+    ctx.fillStyle = "#d9b982";
+    ctx.beginPath();
+    ctx.ellipse(0, -40, 7, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#704c36";
+    ctx.fillRect(-7, -44, 3, 8);
+    ctx.fillRect(4, -45, 3, 8);
+    ctx.fillStyle = "#eee0b9";
+    ctx.fillRect(-8, -47, 16, 4);
+    ctx.fillStyle = "#3e493b";
+    ctx.beginPath();
+    ctx.moveTo(-7, -47); ctx.lineTo(-5, -53); ctx.lineTo(2, -54);
+    ctx.lineTo(7, -51); ctx.lineTo(8, -47); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#777b57";
+    ctx.fillRect(-3, -52, 4, 3);
+    ctx.fillStyle = "#f3c76b";
+    ctx.fillRect(-1, -52, 2, 2);
+    ctx.fillStyle = "#634a34";
+    ctx.fillRect(3, -41, 2, 2);
+    ctx.fillStyle = "#f0d195";
+    ctx.fillRect(4, -42, 1, 1);
+
+    const blink = animationTime % 4.8 > 4.68;
+    ctx.fillStyle = "#4c392b";
+    if (blink) ctx.fillRect(2, -40, 3, 1);
+    else ctx.fillRect(3, -41, 2, 2);
+    ctx.fillStyle = "#f4cc72";
+    ctx.fillRect(7, -32, 2, 2);
+
+    if (!player.grounded) {
+      ctx.fillStyle = "rgba(236,190,103,.65)";
+      ctx.fillRect(-10, -8, 2, 2);
+      ctx.fillRect(9, -4, 2, 2);
+    }
     ctx.restore();
   }
 
@@ -521,9 +659,9 @@
   window.addEventListener("blur", () => keys.clear());
 
   document.querySelectorAll("[data-hold]").forEach(button => {
-    const direction = button.dataset.hold;
-    button.addEventListener("pointerdown", event => { event.preventDefault(); keys.add(direction); button.setPointerCapture(event.pointerId); });
-    const release = () => keys.delete(direction);
+    const action = button.dataset.hold;
+    button.addEventListener("pointerdown", event => { event.preventDefault(); keys.add(action); button.setPointerCapture(event.pointerId); });
+    const release = () => keys.delete(action);
     button.addEventListener("pointerup", release);
     button.addEventListener("pointercancel", release);
     button.addEventListener("lostpointercapture", release);
