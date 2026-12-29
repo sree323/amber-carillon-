@@ -365,7 +365,6 @@
     if (gameState !== "playing") return;
     if (event.button === 2) {
       event.preventDefault();
-      clearMouseTarget();
       jump();
       return;
     }
