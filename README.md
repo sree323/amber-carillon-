@@ -17,6 +17,7 @@ Open `index.html` in a modern browser. No build step or dependencies are require
 - **Jump:** Space, W, or Up arrow
 - **Interact:** E (Enter also works)
 - **Pause / resume:** Escape
+- **Mouse:** Left-click to move toward a spot; right-click to jump. Click a rune or gate to approach and interact.
 - Touch controls, including a run button, are available on small screens.
 - Movement accelerates and eases to a stop; jumps use gravity, buffered input, and a brief ledge grace window.
 

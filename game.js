@@ -82,6 +82,9 @@
   let audioContext = null;
   let soundEnabled = true;
   let animationTime = 0;
+  let mouseTargetX = null;
+  let mouseTargetY = null;
+  let mouseInteractionTarget = null;
 
   function updatePanel() {
     document.getElementById("chapter-number").textContent = String(levelIndex + 1).padStart(2, "0");
@@ -153,11 +156,19 @@
     screenButton.querySelector("span:first-child").textContent = buttonText;
     screen.classList.remove("hidden");
     keys.clear();
+    clearMouseTarget();
+  }
+
+  function clearMouseTarget() {
+    mouseTargetX = null;
+    mouseTargetY = null;
+    mouseInteractionTarget = null;
   }
 
   function beginLevel(index) {
     levelIndex = index;
     level = levels[levelIndex];
+    clearMouseTarget();
     level.shards.forEach(shard => { shard.taken = false; });
     collected = 0;
     activated = [];
@@ -226,6 +237,7 @@
     player.grounded = false;
     player.coyoteTimer = 0;
     player.jumpBufferTimer = 0;
+    clearMouseTarget();
     showToast("THE STONE CATCHES YOU");
   }
 
@@ -240,7 +252,14 @@
     const left = keys.has("ArrowLeft") || keys.has("KeyA") || keys.has("left");
     const right = keys.has("ArrowRight") || keys.has("KeyD") || keys.has("right");
     const running = keys.has("ShiftLeft") || keys.has("ShiftRight") || keys.has("run");
-    const direction = Number(right) - Number(left);
+    let direction = Number(right) - Number(left);
+    if (direction !== 0) {
+      clearMouseTarget();
+    } else if (mouseTargetX !== null) {
+      const targetDistance = mouseTargetX - (player.x + player.w / 2);
+      if (Math.abs(targetDistance) > 8) direction = Math.sign(targetDistance);
+      else clearMouseTarget();
+    }
     const targetSpeed = running ? 320 : 220;
     const targetVelocity = direction * targetSpeed;
     const acceleration = player.grounded ? 1500 : 800;
@@ -249,6 +268,10 @@
       ? approach(player.vx, targetVelocity, acceleration * dt)
       : approach(player.vx, 0, deceleration * dt);
     if (direction !== 0) player.facing = direction;
+    if (mouseTargetX !== null && mouseTargetY !== null && player.grounded &&
+      mouseTargetY < player.y - 24 && Math.abs(mouseTargetX - (player.x + player.w / 2)) > 20) {
+      player.jumpBufferTimer = JUMP_BUFFER_DURATION;
+    }
     player.x += player.vx * dt;
     player.x = Math.max(0, Math.min(W - player.w, player.x));
     resolvePlatforms("x");
@@ -268,6 +291,10 @@
       player.coyoteTimer = 0;
       player.jumpBufferTimer = 0;
       playTone(270, .08, "triangle");
+    }
+    if (mouseInteractionTarget && mouseTargetIsReachable()) {
+      clearMouseTarget();
+      handleInteract();
     }
 
     if (player.y > H + 40) respawn();
@@ -326,6 +353,42 @@
   function approach(value, target, amount) {
     if (value < target) return Math.min(value + amount, target);
     return Math.max(value - amount, target);
+  }
+
+  function mouseTargetIsReachable() {
+    const distanceX = Math.abs(player.x + player.w / 2 - mouseInteractionTarget.x);
+    if (mouseInteractionTarget.type === "gate") return distanceX < 58;
+    return distanceX < 52 && Math.abs(player.y + player.h / 2 - mouseInteractionTarget.y) < 64;
+  }
+
+  function handleCanvasPointer(event) {
+    if (gameState !== "playing") return;
+    if (event.button === 2) {
+      event.preventDefault();
+      clearMouseTarget();
+      jump();
+      return;
+    }
+    if (event.button !== 0) return;
+
+    event.preventDefault();
+    const bounds = canvas.getBoundingClientRect();
+    const point = {
+      x: (event.clientX - bounds.left) * W / bounds.width,
+      y: (event.clientY - bounds.top) * H / bounds.height
+    };
+    const glyph = level.glyphs.find(item => Math.abs(point.x - item.x) < 24 && Math.abs(point.y - item.y) < 26);
+    const gate = !glyph && Math.abs(point.x - level.exitX) < 24 && point.y >= level.exitY - 24;
+    mouseInteractionTarget = glyph
+      ? { x: glyph.x, y: glyph.y, type: "glyph" }
+      : gate ? { x: level.exitX, y: point.y, type: "gate" } : null;
+    mouseTargetX = mouseInteractionTarget ? mouseInteractionTarget.x : point.x;
+    mouseTargetY = point.y;
+
+    if (mouseInteractionTarget && mouseTargetIsReachable()) {
+      clearMouseTarget();
+      handleInteract();
+    }
   }
 
   function ellipse(x, y, rx, ry, color, alpha = 1) {
@@ -667,6 +730,9 @@
     if (gameState === "won") beginLevel(0);
     startGame();
   });
+
+  canvas.addEventListener("pointerdown", handleCanvasPointer);
+  canvas.addEventListener("contextmenu", event => event.preventDefault());
 
   document.getElementById("sound-button").addEventListener("click", () => {
     soundEnabled = !soundEnabled;
