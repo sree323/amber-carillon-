@@ -34,7 +34,7 @@
         { x: 0, y: 490, w: 300, h: 50, type: "ground" },
         { x: 380, y: 490, w: 135, h: 50, type: "ground" },
         { x: 585, y: 490, w: 375, h: 50, type: "ground" },
-        { x: 174, y: 414, w: 145, h: 18, type: "ledge" },
+        { x: 150, y: 414, w: 169, h: 18, type: "ledge" },
         { x: 380, y: 350, w: 144, h: 18, type: "ledge" },
         { x: 602, y: 414, w: 150, h: 18, type: "ledge" },
         { x: 765, y: 348, w: 122, h: 18, type: "ledge" },
@@ -45,7 +45,7 @@
       ],
       spikes: [{ x: 330, y: 516, w: 34, h: 14 }, { x: 543, y: 516, w: 38, h: 14 }],
       shards: [{ x: 235, y: 380 }, { x: 448, y: 316 }, { x: 675, y: 380 }],
-      glyphs: [{ x: 707, y: 458, name: "bell", label: "Ancient bell" }],
+      glyphs: [{ x: 707, y: 458, name: "bell", label: "Ancient bell", frequency: 392 }],
       gateX: 832,
       exitY: 292,
       background: "amber"
@@ -57,7 +57,7 @@
       note: "A faded mural shows a sun above a crescent moon. Play their notes in that order to stitch a pathway through the dark.",
       environment: "FOSSIL CHOIR · 11° C",
       scene: "CAVERN II — 02",
-      objective: "Gather shards & wake the runes",
+      objective: "Gather shards & ring the tuned bells",
       total: 4,
       exitX: 888,
       start: { x: 50, y: 430 },
@@ -78,7 +78,7 @@
         { x: 660, y: 396, w: 16, h: 94, type: "wall" }
       ],
       spikes: [{ x: 269, y: 516, w: 30, h: 14 }, { x: 457, y: 516, w: 30, h: 14 }, { x: 658, y: 516, w: 28, h: 14 }],
-      shards: [{ x: 184, y: 376 }, { x: 369, y: 306 }, { x: 550, y: 371 }, { x: 758, y: 299 }],
+      shards: [      { x: 184, y: 376 }, { x: 369, y: 306 }, { x: 550, y: 371 }, { x: 758, y: 299 }],
       glyphs: [
         { x: 385, y: 458, name: "sun", label: "Sun rune" },
         { x: 609, y: 458, name: "moon", label: "Moon rune" }
