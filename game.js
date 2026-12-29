@@ -12,6 +12,11 @@
   const keys = new Set();
   const W = canvas.width;
   const H = canvas.height;
+  const GRAVITY = 1250;
+  const MAX_FALL_SPEED = 760;
+  const JUMP_SPEED = 480;
+  const COYOTE_DURATION = .12;
+  const JUMP_BUFFER_DURATION = .14;
 
   const levels = [
     {
@@ -68,7 +73,7 @@
 
   let levelIndex = 0;
   let level = levels[levelIndex];
-  let player = { x: 54, y: 430, w: 25, h: 38, vx: 0, vy: 0, grounded: false, facing: 1 };
+  let player = { x: 54, y: 430, w: 25, h: 38, vx: 0, vy: 0, grounded: false, coyoteTimer: 0, jumpBufferTimer: 0, facing: 1 };
   let gameState = "title";
   let collected = 0;
   let activated = [];
@@ -156,7 +161,7 @@
     level.shards.forEach(shard => { shard.taken = false; });
     collected = 0;
     activated = [];
-    player = { x: level.start.x, y: level.start.y, w: 25, h: 38, vx: 0, vy: 0, grounded: false, facing: 1 };
+    player = { x: level.start.x, y: level.start.y, w: 25, h: 38, vx: 0, vy: 0, grounded: false, coyoteTimer: 0, jumpBufferTimer: 0, facing: 1 };
     updatePanel();
   }
 
@@ -219,6 +224,8 @@
     player.vx = 0;
     player.vy = 0;
     player.grounded = false;
+    player.coyoteTimer = 0;
+    player.jumpBufferTimer = 0;
     showToast("THE STONE CATCHES YOU");
   }
 
@@ -233,17 +240,35 @@
     const left = keys.has("ArrowLeft") || keys.has("KeyA") || keys.has("left");
     const right = keys.has("ArrowRight") || keys.has("KeyD") || keys.has("right");
     const running = keys.has("ShiftLeft") || keys.has("ShiftRight") || keys.has("run");
-    const speed = running ? 320 : 220;
-    player.vx = (right ? speed : 0) - (left ? speed : 0);
-    if (player.vx !== 0) player.facing = Math.sign(player.vx);
+    const direction = Number(right) - Number(left);
+    const targetSpeed = running ? 320 : 220;
+    const targetVelocity = direction * targetSpeed;
+    const acceleration = player.grounded ? 1500 : 800;
+    const deceleration = player.grounded ? 1800 : 360;
+    player.vx = direction
+      ? approach(player.vx, targetVelocity, acceleration * dt)
+      : approach(player.vx, 0, deceleration * dt);
+    if (direction !== 0) player.facing = direction;
     player.x += player.vx * dt;
     player.x = Math.max(0, Math.min(W - player.w, player.x));
     resolvePlatforms("x");
 
-    player.vy = Math.min(player.vy + 1250 * dt, 760);
+    const wasGrounded = player.grounded;
+    player.coyoteTimer = wasGrounded ? COYOTE_DURATION : Math.max(0, player.coyoteTimer - dt);
+    player.jumpBufferTimer = Math.max(0, player.jumpBufferTimer - dt);
+    const previousY = player.y;
+    player.vy = Math.min(player.vy + GRAVITY * dt, MAX_FALL_SPEED);
     player.y += player.vy * dt;
     player.grounded = false;
-    resolvePlatforms("y");
+    resolvePlatforms("y", previousY);
+    if (player.grounded) player.coyoteTimer = COYOTE_DURATION;
+    if (player.jumpBufferTimer > 0 && player.coyoteTimer > 0) {
+      player.vy = -JUMP_SPEED;
+      player.grounded = false;
+      player.coyoteTimer = 0;
+      player.jumpBufferTimer = 0;
+      playTone(270, .08, "triangle");
+    }
 
     if (player.y > H + 40) respawn();
     for (const spike of level.spikes) {
@@ -263,17 +288,24 @@
     }
   }
 
-  function resolvePlatforms(axis) {
+  function resolvePlatforms(axis, previousY = player.y) {
     for (const platform of level.platforms) {
-      if (!overlaps(player, platform)) continue;
       if (axis === "x") {
+        if (!overlaps(player, platform)) continue;
         if (player.vx > 0) player.x = platform.x - player.w;
         else if (player.vx < 0) player.x = platform.x + platform.w;
-      } else if (player.vy > 0) {
+        continue;
+      }
+
+      const horizontalOverlap = player.x < platform.x + platform.w && player.x + player.w > platform.x;
+      const previousBottom = previousY + player.h;
+      const currentBottom = player.y + player.h;
+      if (!horizontalOverlap) continue;
+      if (player.vy > 0 && previousBottom <= platform.y && currentBottom >= platform.y) {
         player.y = platform.y - player.h;
         player.vy = 0;
         player.grounded = true;
-      } else if (player.vy < 0) {
+      } else if (player.vy < 0 && previousY >= platform.y + platform.h && player.y <= platform.y + platform.h) {
         player.y = platform.y + platform.h;
         player.vy = 0;
       }
@@ -289,6 +321,11 @@
 
   function overlaps(a, b) {
     return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function approach(value, target, amount) {
+    if (value < target) return Math.min(value + amount, target);
+    return Math.max(value - amount, target);
   }
 
   function ellipse(x, y, rx, ry, color, alpha = 1) {
@@ -623,11 +660,7 @@
   }
 
   function jump() {
-    if (gameState === "playing" && player.grounded) {
-      player.vy = -480;
-      player.grounded = false;
-      playTone(270, .08, "triangle");
-    }
+    if (gameState === "playing") player.jumpBufferTimer = JUMP_BUFFER_DURATION;
   }
 
   screenButton.addEventListener("click", () => {
