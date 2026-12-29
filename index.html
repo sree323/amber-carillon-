@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a1a">
+  <title>Amber Carillon — The Fossilized Caverns</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="wordmark" href="#" aria-label="Amber Carillon home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>AMBER <b>CARILLON</b></span>
+      </a>
+      <div class="top-note"><span class="live-dot"></span> FIELD JOURNAL <span class="top-divider">/</span> CAVE EXPEDITION 07</div>
+      <button class="sound-button" id="sound-button" type="button" aria-label="Toggle sound effects" title="Toggle sound effects">♫ <span id="sound-label">SOUND ON</span></button>
+    </header>
+
+    <section class="game-layout" aria-label="Amber Carillon adventure game">
+      <aside class="side-panel">
+        <div class="chapter-label"><span id="chapter-number">01</span> / 02</div>
+        <h1 id="level-title">The<br><em>Amber</em><br>Threshold</h1>
+        <p class="intro" id="level-description">A quiet world, sealed in gold. Find the amber fragments and wake the ancient bell.</p>
+        <div class="objective">
+          <div class="section-caption">FIELD OBJECTIVE</div>
+          <div class="objective-row"><span class="objective-icon">✧</span><span id="objective-text">Gather the amber fragments</span></div>
+          <div class="shard-count"><span id="shard-count">0</span><span class="shard-separator">/</span><span id="shard-total">3</span><span class="shard-label">FRAGMENTS</span></div>
+          <div class="objective-row objective-hint"><span class="objective-icon">⌁</span><span id="puzzle-status">The bell is silent</span></div>
+        </div>
+        <div class="journal-card">
+          <span class="journal-glyph" aria-hidden="true">❧</span>
+          <div><span class="section-caption">JOURNAL NOTE</span><p id="journal-note">Amber catches the light of things long gone. The old mechanism may answer to it.</p></div>
+        </div>
+        <div class="controls">
+          <div class="section-caption">FIELD NOTES</div>
+          <div class="control-line"><kbd>A</kbd><kbd>D</kbd><span>Move</span><kbd>←</kbd><kbd>→</kbd></div>
+          <div class="control-line"><kbd>SPACE</kbd><span>Jump</span></div>
+          <div class="control-line"><kbd>E</kbd><span>Interact</span><kbd>ESC</kbd><span>Pause</span></div>
+        </div>
+      </aside>
+
+      <section class="game-column">
+        <div class="game-frame">
+          <div class="frame-topline"><span><span class="live-dot"></span> LIVE EXPEDITION</span><span id="scene-coordinates">CAVERN I — 01</span></div>
+          <div class="canvas-wrap">
+            <canvas id="game" width="960" height="540" aria-label="Platform adventure game. Use A and D or arrow keys to move, space to jump, and E to interact."></canvas>
+            <div class="screen" id="screen">
+              <div class="screen-card">
+                <div class="screen-eyebrow" id="screen-eyebrow">A TWO-CHAPTER ADVENTURE</div>
+                <h2 id="screen-title">Where the<br><em>Earth Remembers</em></h2>
+                <p id="screen-copy">Beneath the old forest, a forgotten bell is waiting to be heard.</p>
+                <button class="primary-button" id="screen-button" type="button"><span>BEGIN EXPEDITION</span><span aria-hidden="true">↗</span></button>
+                <div class="screen-foot">MOVE <kbd>A</kbd><kbd>D</kbd> &nbsp; JUMP <kbd>SPACE</kbd> &nbsp; INTERACT <kbd>E</kbd></div>
+              </div>
+            </div>
+            <div class="toast" id="toast" aria-live="polite"></div>
+            <div class="touch-controls" aria-label="Touch controls">
+              <div class="touch-move"><button type="button" data-hold="left" aria-label="Move left">←</button><button type="button" data-hold="right" aria-label="Move right">→</button></div>
+              <div class="touch-actions"><button type="button" data-tap="jump" aria-label="Jump">↑</button><button type="button" data-tap="interact" aria-label="Interact">E</button></div>
+            </div>
+          </div>
+          <div class="frame-bottomline"><span><span class="amber-dot"></span> <span id="environment-label">AMBER VEIL · 18° C</span></span><span id="frame-tip">THE CAVERNS HOLD THEIR BREATH</span></div>
+        </div>
+        <div class="below-game">
+          <span><span class="tiny-star">✦</span> TWO CHAPTERS. ONE FORGOTTEN SONG.</span>
+          <span id="level-indicator">CHAPTER 01 <i>—</i> THE AMBER THRESHOLD</span>
+        </div>
+      </section>
+    </section>
+    <footer><span>AN AMBER CARILLON EXPEDITION</span><span>LISTEN CLOSELY. THE STONE REMEMBERS.</span><span>EST. BEFORE MEMORY</span></footer>
+  </main>
+</body>
+</html>
