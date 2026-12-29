@@ -23,7 +23,7 @@ Open `index.html` in a modern browser. No build step or dependencies are require
 
 ## Chapters
 
-1. **The Amber Threshold** — collect three fragments, ring the ancient bell, and enter the gate.
-2. **The Fossil Choir** — collect four fragments and awaken the Sun and Moon runes in the order shown in the journal before entering the final gate.
+1. **The Amber Threshold** — jump from ledges onto amber-lit bridges over spike-filled gaps, collect three fragments, ring the ancient bell, and enter the gate.
+2. **The Fossil Choir** — cross the stepped bridges and stone supports, collect four fragments, and awaken the Sun and Moon runes in the order shown in the journal before entering the final gate.
 
 Avoid the cave spikes. Falling or touching spikes returns you to the start of the current chapter; collected fragments and awakened runes reset.

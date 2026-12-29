@@ -31,11 +31,19 @@
       exitX: 880,
       start: { x: 54, y: 430 },
       platforms: [
-        { x: 0, y: 490, w: 960, h: 50, type: "ground" },
-        { x: 174, y: 414, w: 145, h: 18 }, { x: 380, y: 350, w: 144, h: 18 },
-        { x: 602, y: 414, w: 150, h: 18 }, { x: 765, y: 348, w: 122, h: 18 }
+        { x: 0, y: 490, w: 300, h: 50, type: "ground" },
+        { x: 380, y: 490, w: 135, h: 50, type: "ground" },
+        { x: 585, y: 490, w: 375, h: 50, type: "ground" },
+        { x: 174, y: 414, w: 145, h: 18, type: "ledge" },
+        { x: 380, y: 350, w: 144, h: 18, type: "ledge" },
+        { x: 602, y: 414, w: 150, h: 18, type: "ledge" },
+        { x: 765, y: 348, w: 122, h: 18, type: "ledge" },
+        { x: 319, y: 382, w: 61, h: 18, type: "bridge" },
+        { x: 524, y: 382, w: 78, h: 18, type: "bridge" },
+        { x: 350, y: 400, w: 16, h: 90, type: "wall" },
+        { x: 555, y: 400, w: 16, h: 90, type: "wall" }
       ],
-      spikes: [{ x: 330, y: 476, w: 34, h: 14 }, { x: 543, y: 476, w: 38, h: 14 }],
+      spikes: [{ x: 330, y: 516, w: 34, h: 14 }, { x: 543, y: 516, w: 38, h: 14 }],
       shards: [{ x: 235, y: 380 }, { x: 448, y: 316 }, { x: 675, y: 380 }],
       glyphs: [{ x: 707, y: 458, name: "bell", label: "Ancient bell" }],
       gateX: 832,
@@ -54,11 +62,22 @@
       exitX: 888,
       start: { x: 50, y: 430 },
       platforms: [
-        { x: 0, y: 490, w: 960, h: 50, type: "ground" },
-        { x: 120, y: 410, w: 138, h: 18 }, { x: 310, y: 340, w: 135, h: 18 },
-        { x: 495, y: 405, w: 150, h: 18 }, { x: 694, y: 333, w: 145, h: 18 }
+        { x: 0, y: 490, w: 260, h: 50, type: "ground" },
+        { x: 310, y: 490, w: 145, h: 50, type: "ground" },
+        { x: 495, y: 490, w: 155, h: 50, type: "ground" },
+        { x: 686, y: 490, w: 274, h: 50, type: "ground" },
+        { x: 120, y: 410, w: 138, h: 18, type: "ledge" },
+        { x: 310, y: 340, w: 135, h: 18, type: "ledge" },
+        { x: 495, y: 405, w: 150, h: 18, type: "ledge" },
+        { x: 694, y: 333, w: 145, h: 18, type: "ledge" },
+        { x: 258, y: 390, w: 52, h: 18, type: "bridge" },
+        { x: 445, y: 382, w: 50, h: 18, type: "bridge" },
+        { x: 645, y: 378, w: 49, h: 18, type: "bridge" },
+        { x: 278, y: 408, w: 16, h: 82, type: "wall" },
+        { x: 462, y: 400, w: 16, h: 90, type: "wall" },
+        { x: 660, y: 396, w: 16, h: 94, type: "wall" }
       ],
-      spikes: [{ x: 269, y: 476, w: 30, h: 14 }, { x: 457, y: 476, w: 30, h: 14 }, { x: 658, y: 476, w: 28, h: 14 }],
+      spikes: [{ x: 269, y: 516, w: 30, h: 14 }, { x: 457, y: 516, w: 30, h: 14 }, { x: 658, y: 516, w: 28, h: 14 }],
       shards: [{ x: 184, y: 376 }, { x: 369, y: 306 }, { x: 550, y: 371 }, { x: 758, y: 299 }],
       glyphs: [
         { x: 385, y: 458, name: "sun", label: "Sun rune" },
@@ -442,20 +461,44 @@
 
   function drawPlatforms() {
     for (const p of level.platforms) {
-      ctx.fillStyle = p.type === "ground" ? "#333a31" : "#42473a";
+      if (p.type === "wall") {
+        ctx.fillStyle = "#343b32";
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.fillStyle = "#77745a";
+        ctx.fillRect(p.x, p.y, 3, p.h);
+        ctx.fillStyle = "#252c27";
+        for (let y = p.y + 13; y < p.y + p.h; y += 20) ctx.fillRect(p.x + 4, y, p.w - 5, 2);
+        ctx.fillStyle = "rgba(224,166,83,.55)";
+        ctx.fillRect(p.x + 7, p.y + 22, 2, Math.min(20, p.h - 22));
+        continue;
+      }
+
+      const isGround = p.type === "ground";
+      const isBridge = p.type === "bridge";
+      ctx.fillStyle = isGround ? "#333a31" : isBridge ? "#3d4538" : "#42473a";
       ctx.fillRect(p.x, p.y, p.w, p.h);
-      ctx.fillStyle = p.type === "ground" ? "#7d795b" : "#99916b";
+      ctx.fillStyle = isGround ? "#7d795b" : isBridge ? "#c39a5a" : "#99916b";
       ctx.fillRect(p.x, p.y, p.w, 3);
       ctx.fillStyle = "rgba(8,13,12,.3)";
       for (let i = p.x + 14; i < p.x + p.w; i += 28) {
         ctx.fillRect(i, p.y + 8, 1, Math.max(3, p.h - 10));
         if (p.h > 25) ctx.fillRect(i + 8, p.y + 30, 7, 2);
       }
-      if (p.type === "ground") {
+      if (isBridge) {
+        ctx.fillStyle = "#766b4d";
+        ctx.fillRect(p.x, p.y + p.h - 3, p.w, 3);
+        for (let x = p.x + 12; x < p.x + p.w; x += 16) {
+          ctx.fillStyle = "#292f29";
+          ctx.fillRect(x, p.y + 4, 2, p.h - 7);
+          ctx.fillStyle = "#d4ad67";
+          ctx.fillRect(x - 3, p.y + 6, 2, 2);
+        }
+      }
+      if (isGround) {
         ctx.fillStyle = "#252d27";
         ctx.fillRect(p.x, p.y + 10, p.w, p.h - 10);
         for (let i = 0; i < 22; i++) {
-          const x = (i * 61 + 19) % W;
+          const x = p.x + (i * 61 + 19) % p.w;
           ctx.fillStyle = i % 2 ? "#46483a" : "#55513e";
           ctx.fillRect(x, p.y + 15 + i % 3 * 8, 8 + i % 6, 2);
         }
