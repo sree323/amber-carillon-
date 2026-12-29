@@ -34,7 +34,7 @@
         { x: 0, y: 490, w: 300, h: 50, type: "ground" },
         { x: 380, y: 490, w: 135, h: 50, type: "ground" },
         { x: 585, y: 490, w: 375, h: 50, type: "ground" },
-        { x: 150, y: 414, w: 169, h: 18, type: "ledge" },
+        { x: 140, y: 414, w: 179, h: 18, type: "ledge" },
         { x: 380, y: 350, w: 144, h: 18, type: "ledge" },
         { x: 602, y: 414, w: 150, h: 18, type: "ledge" },
         { x: 765, y: 348, w: 122, h: 18, type: "ledge" },
@@ -53,7 +53,7 @@
     {
       name: "The Fossil Choir",
       title: "The<br><em>Fossil</em><br>Choir",
-      description: "Beyond the threshold, the Fossil Choir carries music farther than footsteps. Its last gate answers only to the twin stones.",
+      description: "Beyond the threshold, the Fossil Choir carries music farther than footsteps. Its last gate answers only to the two tuned bells.",
       note: "A faded mural shows a sun above a crescent moon. Strike the Sun bell, then the Moon bell to stitch a pathway through the dark.",
       environment: "FOSSIL CHOIR · 11° C",
       scene: "CAVERN II — 02",
@@ -80,8 +80,8 @@
       spikes: [{ x: 269, y: 516, w: 30, h: 14 }, { x: 457, y: 516, w: 30, h: 14 }, { x: 658, y: 516, w: 28, h: 14 }],
       shards: [      { x: 184, y: 376 }, { x: 369, y: 306 }, { x: 550, y: 371 }, { x: 758, y: 299 }],
       glyphs: [
-        { x: 385, y: 458, name: "sun", label: "Sun bell", frequency: 523.25 },
-        { x: 609, y: 458, name: "moon", label: "Moon bell", frequency: 392 }
+        { x: 385, y: 306, name: "sun", label: "Sun bell", frequency: 523.25 },
+        { x: 609, y: 371, name: "moon", label: "Moon bell", frequency: 392 }
       ],
       sequence: ["sun", "moon"],
       gateX: 843,
@@ -304,7 +304,7 @@
         showToast("A DEEPER SONG CALLS");
         playTone(540, .55);
       } else {
-        showScreen("won", "The song<br><em>remembers you</em>", "Sun and Moon answer. Light races through Veyra's fossil walls, revealing roads folded away for centuries. The lost kingdom's bell rings again—and its hidden path turns toward home.", "PLAY AGAIN", "EXPEDITION COMPLETE");
+        showScreen("won", "The song<br><em>remembers you</em>", "Sun and Moon answer in harmony. Light races through Veyra's fossil walls, revealing roads folded away for centuries. The lost kingdom's bell rings again—and its hidden path turns toward home.", "PLAY AGAIN", "EXPEDITION COMPLETE");
         playTone(680, .8);
       }
       return;
@@ -335,24 +335,28 @@
     const left = keys.has("ArrowLeft") || keys.has("KeyA") || keys.has("left");
     const right = keys.has("ArrowRight") || keys.has("KeyD") || keys.has("right");
     const running = keys.has("ShiftLeft") || keys.has("ShiftRight") || keys.has("run");
+    const targetSpeed = running ? 320 : 220;
+    const acceleration = player.grounded ? 1500 : 800;
+    const deceleration = player.grounded ? 1800 : 360;
     let direction = Number(right) - Number(left);
     if (direction !== 0) {
       clearMouseTarget();
     } else if (mouseTargetX !== null) {
       const targetDistance = mouseTargetX - (player.x + player.w / 2);
-      if (Math.abs(targetDistance) > 8) direction = Math.sign(targetDistance);
-      else clearMouseTarget();
+      const brakingDistance = player.vx * targetDistance > 0 ? player.vx * player.vx / (2 * deceleration) + 4 : 0;
+      if (Math.abs(targetDistance) > Math.max(8, brakingDistance)) {
+        direction = Math.sign(targetDistance);
+      } else if (Math.abs(targetDistance) <= 8 && Math.abs(player.vx) < 20) {
+        clearMouseTarget();
+      }
     }
-    const targetSpeed = running ? 320 : 220;
     const targetVelocity = direction * targetSpeed;
-    const acceleration = player.grounded ? 1500 : 800;
-    const deceleration = player.grounded ? 1800 : 360;
     player.vx = direction
       ? approach(player.vx, targetVelocity, acceleration * dt)
       : approach(player.vx, 0, deceleration * dt);
     if (direction !== 0) player.facing = direction;
     if (mouseTargetX !== null && mouseTargetY !== null && player.grounded &&
-      mouseTargetY < player.y + player.h - 24 && Math.abs(mouseTargetX - (player.x + player.w / 2)) > 20) {
+      mouseTargetY < player.y + player.h - 12 && Math.abs(mouseTargetX - (player.x + player.w / 2)) > 20) {
       player.jumpBufferTimer = JUMP_BUFFER_DURATION;
     }
     player.x += player.vx * dt;
@@ -366,7 +370,12 @@
     player.vy = Math.min(player.vy + GRAVITY * dt, MAX_FALL_SPEED);
     player.y += player.vy * dt;
     player.grounded = false;
+    const landingSpeed = player.vy;
     resolvePlatforms("y", previousY);
+    if (!wasGrounded && player.grounded) {
+      if (landingSpeed > 180) playTone(76, .11, "triangle", .015);
+      footstepTimer = .06;
+    }
     if (player.grounded) player.coyoteTimer = COYOTE_DURATION;
     if (player.jumpBufferTimer > 0 && player.coyoteTimer > 0) {
       player.vy = -JUMP_SPEED;
@@ -375,7 +384,6 @@
       player.jumpBufferTimer = 0;
       playTone(270, .08, "triangle");
     }
-    if (!player.grounded && wasGrounded) footstepTimer = .06;
     if (player.grounded && Math.abs(player.vx) > 65) {
       footstepTimer -= dt;
       if (footstepTimer <= 0) {
@@ -618,20 +626,42 @@
       const active = activated.includes(glyph.name);
       const near = Math.abs(player.x + player.w / 2 - glyph.x) < 60 && Math.abs(player.y + player.h / 2 - glyph.y) < 70;
       ctx.save();
+      ctx.translate(glyph.x, glyph.y);
       ctx.shadowColor = active ? "#f5bd68" : "#a8ac83";
-      ctx.shadowBlur = active ? 20 : 6;
+      ctx.shadowBlur = active ? 22 : 8;
       ctx.strokeStyle = active ? "#e7b45f" : "#a2a488";
+      ctx.fillStyle = active ? "#e7b45f" : "#797a60";
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(glyph.x, glyph.y, 14, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(glyph.x, glyph.y, 7, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-5, -12);
+      ctx.lineTo(5, -12);
+      ctx.lineTo(5, -9);
+      ctx.quadraticCurveTo(9, -6, 9, 0);
+      ctx.lineTo(12, 4);
+      ctx.lineTo(-12, 4);
+      ctx.lineTo(-9, 0);
+      ctx.quadraticCurveTo(-9, -6, -5, -9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -12, 4, Math.PI, 0); ctx.stroke();
+      ctx.fillStyle = "#342f26";
+      ctx.fillRect(-3, 5, 6, 2);
       ctx.fillStyle = active ? "#f3ca78" : "#b3b093";
-      ctx.beginPath(); ctx.arc(glyph.x, glyph.y, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.font = "8px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(glyph.name === "sun" ? "S" : glyph.name === "moon" ? "M" : "♪", 0, -18);
+      if (active) {
+        ctx.globalAlpha = .45 + (Math.sin(animationTime * 8) + 1) * .2;
+        ctx.beginPath(); ctx.arc(0, -2, 17, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -2, 17, Math.PI * .12, Math.PI * .88); ctx.stroke();
+      }
       ctx.restore();
       if (near && !active) {
         ctx.fillStyle = "#e6d9bb";
         ctx.font = "10px monospace";
         ctx.textAlign = "center";
-        ctx.fillText("E  " + glyph.label.toUpperCase(), glyph.x, glyph.y - 27);
+        ctx.fillText("E / CLICK · " + glyph.label.toUpperCase(), glyph.x, glyph.y - 29);
       }
     }
   }
@@ -861,7 +891,12 @@
     soundEnabled = !soundEnabled;
     document.getElementById("sound-label").textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
     document.getElementById("sound-button").setAttribute("aria-label", soundEnabled ? "Turn sound effects off" : "Turn sound effects on");
-    if (soundEnabled) playTone(440, .12);
+    if (soundEnabled) {
+      startAmbience();
+      playTone(440, .12);
+    } else if (ambienceGain && audioContext) {
+      ambienceGain.gain.setTargetAtTime(0, audioContext.currentTime, .15);
+    }
   });
 
   window.addEventListener("keydown", event => {

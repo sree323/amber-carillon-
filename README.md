@@ -17,13 +17,15 @@ Open `index.html` in a modern browser. No build step or dependencies are require
 - **Jump:** Space, W, or Up arrow
 - **Interact:** E (Enter also works)
 - **Pause / resume:** Escape
-- **Mouse:** Left-click to move; click a higher spot to jump toward it. Right-click to jump manually. Click a rune or gate to approach and interact.
+- **Mouse:** Left-click to move; click a higher spot to jump toward it. Right-click to jump manually. Click a bell or gate to approach and interact.
 - Touch controls, including a run button, are available on small screens.
 - Movement accelerates and eases to a stop; jumps use gravity, buffered input, and a brief ledge grace window.
+
+The sound toggle controls synthesized tuned-bell tones, stone footsteps, and quiet cavern ambience with occasional dripping echoes.
 
 ## Chapters
 
 1. **The Amber Threshold** — jump from ledges onto amber-lit bridges over spike-filled gaps, collect three fragments, ring the ancient bell, and enter the gate.
-2. **The Fossil Choir** — cross the stepped bridges and stone supports, collect four fragments, and awaken the Sun and Moon runes in the order shown in the journal before entering the final gate.
+2. **The Fossil Choir** — cross the stepped bridges and stone supports, collect four fragments, and strike the tuned Sun and Moon bells in the order shown in the journal before entering the final gate.
 
 Avoid the cave spikes. Falling or touching spikes returns you to the start of the current chapter; collected fragments and awakened runes reset.
