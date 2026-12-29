@@ -18,6 +18,7 @@ Open `index.html` in a modern browser. No build step or dependencies are require
 - **Interact:** E (Enter also works)
 - **Pause / resume:** Escape
 - Touch controls, including a run button, are available on small screens.
+- Movement accelerates and eases to a stop; jumps use gravity, buffered input, and a brief ledge grace window.
 
 ## Chapters
 
