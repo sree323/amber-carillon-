@@ -54,7 +54,7 @@
       name: "The Fossil Choir",
       title: "The<br><em>Fossil</em><br>Choir",
       description: "Beyond the threshold, the Fossil Choir carries music farther than footsteps. Its last gate answers only to the twin stones.",
-      note: "A faded mural shows a sun above a crescent moon. Play their notes in that order to stitch a pathway through the dark.",
+      note: "A faded mural shows a sun above a crescent moon. Strike the Sun bell, then the Moon bell to stitch a pathway through the dark.",
       environment: "FOSSIL CHOIR · 11° C",
       scene: "CAVERN II — 02",
       objective: "Gather shards & ring the tuned bells",
@@ -80,8 +80,8 @@
       spikes: [{ x: 269, y: 516, w: 30, h: 14 }, { x: 457, y: 516, w: 30, h: 14 }, { x: 658, y: 516, w: 28, h: 14 }],
       shards: [      { x: 184, y: 376 }, { x: 369, y: 306 }, { x: 550, y: 371 }, { x: 758, y: 299 }],
       glyphs: [
-        { x: 385, y: 458, name: "sun", label: "Sun rune" },
-        { x: 609, y: 458, name: "moon", label: "Moon rune" }
+        { x: 385, y: 458, name: "sun", label: "Sun bell", frequency: 523.25 },
+        { x: 609, y: 458, name: "moon", label: "Moon bell", frequency: 392 }
       ],
       sequence: ["sun", "moon"],
       gateX: 843,
@@ -99,6 +99,9 @@
   let lastTime = 0;
   let toastTimer = 0;
   let audioContext = null;
+  let ambienceGain = null;
+  let ambienceDripTimer = 4;
+  let footstepTimer = 0;
   let soundEnabled = true;
   let animationTime = 0;
   let mouseTargetX = null;
@@ -122,7 +125,7 @@
 
   function puzzleStatus() {
     if (level.sequence) {
-      return activated.length === level.sequence.length ? "The choir is awake" : `${activated.length} / ${level.sequence.length} runes awakened`;
+      return activated.length === level.sequence.length ? "The bell path is open" : `${activated.length} / ${level.sequence.length} tuned bells rung`;
     }
     return activated.length ? "The bell is ringing" : "The bell is silent";
   }
@@ -137,30 +140,87 @@
     toastTimer = 1.7;
   }
 
-  function playTone(frequency, duration, type = "sine") {
-    if (!soundEnabled) return;
+  function getAudioContext() {
     const AudioCtor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtor) return;
+    if (!AudioCtor) return null;
+    audioContext = audioContext || new AudioCtor();
+    if (audioContext.state === "suspended") audioContext.resume();
+    return audioContext;
+  }
+
+  function playTone(frequency, duration, type = "sine", volume = .055) {
+    if (!soundEnabled) return;
     try {
-      audioContext = audioContext || new AudioCtor();
-      if (audioContext.state === "suspended") audioContext.resume();
+      const context = getAudioContext();
+      if (!context) return;
       const oscillator = audioContext.createOscillator();
       const gain = audioContext.createGain();
       oscillator.type = type;
-      oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
-      gain.gain.setValueAtTime(0.055, audioContext.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+      oscillator.frequency.setValueAtTime(frequency, context.currentTime);
+      gain.gain.setValueAtTime(volume, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, context.currentTime + duration);
       oscillator.connect(gain);
-      gain.connect(audioContext.destination);
+      gain.connect(context.destination);
       oscillator.start();
-      oscillator.stop(audioContext.currentTime + duration);
+      oscillator.stop(context.currentTime + duration);
     } catch (error) {
-      console.warn("Sound effect could not be played.", error);
+      console.warn("Game sound could not be played.", error);
+    }
+  }
+
+  function playBell(frequency) {
+    playTone(frequency, 1.15, "sine", .052);
+    playTone(frequency * 2.72, .82, "sine", .018);
+    playTone(frequency * 4.08, .58, "sine", .009);
+    playTone(frequency * .5, .42, "triangle", .012);
+  }
+
+  function startAmbience() {
+    if (!soundEnabled) return;
+    try {
+      const context = getAudioContext();
+      if (!context) return;
+      if (!ambienceGain) {
+        ambienceGain = context.createGain();
+        ambienceGain.gain.value = 0;
+        ambienceGain.connect(context.destination);
+
+        for (const [frequency, volume] of [[54, .02], [81, .009]]) {
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.value = frequency;
+          gain.gain.value = volume;
+          oscillator.connect(gain);
+          gain.connect(ambienceGain);
+          oscillator.start();
+        }
+
+        const noiseBuffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+        const noiseData = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < noiseData.length; i++) noiseData[i] = (Math.random() * 2 - 1) * .12;
+        const noise = context.createBufferSource();
+        const filter = context.createBiquadFilter();
+        const noiseGain = context.createGain();
+        noise.buffer = noiseBuffer;
+        noise.loop = true;
+        filter.type = "lowpass";
+        filter.frequency.value = 260;
+        noiseGain.gain.value = .035;
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(ambienceGain);
+        noise.start();
+      }
+      ambienceGain.gain.setTargetAtTime(.42, context.currentTime, .8);
+    } catch (error) {
+      console.warn("Cavern ambience could not be started.", error);
     }
   }
 
   function startGame() {
     gameState = "playing";
+    startAmbience();
     screen.classList.add("hidden");
     lastTime = performance.now();
     keys.clear();
@@ -196,7 +256,7 @@
   }
 
   function activateNearGlyph() {
-    const glyph = level.glyphs.find(item => !activated.includes(item.name) &&
+    const glyph = level.glyphs.find(item =>
       Math.abs((player.x + player.w / 2) - item.x) < 52 &&
       Math.abs((player.y + player.h / 2) - item.y) < 64);
     if (!glyph) {
@@ -205,20 +265,24 @@
       else showToast("NOTHING HERE ANSWERS");
       return;
     }
+    playBell(glyph.frequency);
+    if (activated.includes(glyph.name)) {
+      showToast(`${glyph.label.toUpperCase()} ECHOES`);
+      return;
+    }
     if (collected < level.total) {
-      showToast(`THE RUNE NEEDS ${level.total - collected} MORE AMBER FRAGMENT${level.total - collected === 1 ? "" : "S"}`);
+      showToast(`THE BELL NEEDS ${level.total - collected} MORE AMBER FRAGMENT${level.total - collected === 1 ? "" : "S"}`);
       return;
     }
     if (level.sequence && glyph.name !== level.sequence[activated.length]) {
       activated = [];
-      showToast("THE SONG FALTERS — FOLLOW THE MURAL");
+      showToast("THE BELLS CLASH — FOLLOW THE MURAL");
       playTone(150, .24, "triangle");
       updatePanel();
       return;
     }
     activated.push(glyph.name);
-    playTone(glyph.name === "moon" ? 640 : 480, .42, "sine");
-    showToast(level.sequence ? `${glyph.label.toUpperCase()} AWAKENED` : "THE ANCIENT BELL RINGS");
+    showToast(`${glyph.label.toUpperCase()} RINGS`);
     updatePanel();
     if (requirementsMet()) {
       document.getElementById("puzzle-status").textContent = "The gate is open";
@@ -310,6 +374,23 @@
       player.coyoteTimer = 0;
       player.jumpBufferTimer = 0;
       playTone(270, .08, "triangle");
+    }
+    if (!player.grounded && wasGrounded) footstepTimer = .06;
+    if (player.grounded && Math.abs(player.vx) > 65) {
+      footstepTimer -= dt;
+      if (footstepTimer <= 0) {
+        playTone(running ? 112 : 86, .075, "triangle", .014);
+        footstepTimer = running ? .23 : .34;
+      }
+    } else if (player.grounded) {
+      footstepTimer = 0;
+    }
+    if (soundEnabled) {
+      ambienceDripTimer -= dt;
+      if (ambienceDripTimer <= 0) {
+        playTone(190 + Math.random() * 130, .48, "sine", .006);
+        ambienceDripTimer = 5 + Math.random() * 5;
+      }
     }
     if (mouseInteractionTarget && mouseTargetIsReachable()) {
       clearMouseTarget();
