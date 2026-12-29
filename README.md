@@ -2,6 +2,10 @@
 
 A 2D platform-adventure set in fossilized amber caverns. Explore two hand-built chapters, recover glowing amber fragments, and solve ancient mechanisms to ring the forgotten bell.
 
+## Story
+
+Beneath the fossil forest lies Veyra, a kingdom whose glowing stone walls once revealed secret roads through music. When its Carillon fell silent, the pathways folded shut and the kingdom vanished under amber. Now a single note calls a wandering explorer below. Recover the scattered heartstones, awaken the Fossil Choir, and play the paired runes to bring Veyra's hidden roads—and its lost bell—back to life.
+
 ## Play
 
 Open `index.html` in a modern browser. No build step or dependencies are required.

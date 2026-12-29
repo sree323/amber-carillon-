@@ -17,8 +17,8 @@
     {
       name: "The Amber Threshold",
       title: "The<br><em>Amber</em><br>Threshold",
-      description: "A quiet world, sealed in gold. Find the amber fragments and wake the ancient bell.",
-      note: "Amber catches the light of things long gone. The old mechanism may answer to it.",
+      description: "Your note reaches Veyra's outer wall. Gather the scattered heartstones to wake the threshold bell and unfold the first hidden path.",
+      note: "The wall remembers: “Three hearts return the voice; one true note opens the road.”",
       environment: "AMBER VEIL · 18° C",
       scene: "CAVERN I — 01",
       objective: "Gather the amber fragments",
@@ -40,8 +40,8 @@
     {
       name: "The Fossil Choir",
       title: "The<br><em>Fossil</em><br>Choir",
-      description: "The deeper chamber sings in riddles. Wake its runes in the order the fossils remember.",
-      note: "A faded mural shows a sun above a crescent moon. The choir answers in that order.",
+      description: "Beyond the threshold, the Fossil Choir carries music farther than footsteps. Its last gate answers only to the twin stones.",
+      note: "A faded mural shows a sun above a crescent moon. Play their notes in that order to stitch a pathway through the dark.",
       environment: "FOSSIL CHOIR · 11° C",
       scene: "CAVERN II — 02",
       objective: "Gather shards & wake the runes",
@@ -205,7 +205,7 @@
         showToast("A DEEPER SONG CALLS");
         playTone(540, .55);
       } else {
-        showScreen("won", "The song<br><em>remembers you</em>", "The Fossil Choir rings through the caverns. The amber light will not be forgotten.", "PLAY AGAIN", "EXPEDITION COMPLETE");
+        showScreen("won", "The song<br><em>remembers you</em>", "Sun and Moon answer. Light races through Veyra's fossil walls, revealing roads folded away for centuries. The lost kingdom's bell rings again—and its hidden path turns toward home.", "PLAY AGAIN", "EXPEDITION COMPLETE");
         playTone(680, .8);
       }
       return;
